@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PST DEV | Liquid Glass Music Player</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-black: #000000;
+            --darker-black: #0a0a0a;
+            --accent-red: #ae0000;
+            --bright-red: #ff0000;
+            --glass-bg: rgba(15, 15, 15, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --text-light: rgba(255, 255, 255, 0.9);
+            --text-dim: rgba(255, 255, 255, 0.6);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary-black);
+            color: var(--text-light);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(174, 0, 0, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(174, 0, 0, 0.05) 0%, transparent 20%);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Liquid Glass Effect */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(174, 0, 0, 0.3);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            color: var(--accent-red);
+            font-size: 28px;
+        }
+        
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, var(--text-light), var(--accent-red));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Player Section */
+        .player-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .player-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Now Playing */
+        .now-playing {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .song-info {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .album-art {
+            width: 240px;
+            height: 240px;
+            margin: 0 auto 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(174, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .album-art::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(174, 0, 0, 0.1), transparent);
+            pointer-events: none;
+        }
+        
+        .song-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .song-artist {
+            font-size: 16px;
+            color: var(--text-dim);
+        }
+        
+        /* Visualizer */
+        .visualizer-container {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .visualizer-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--accent-red);
+            text-align: center;
+        }
+        
+        .visualizer {
+            height: 200px;
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .bar {
+            width: 14px;
+            background: linear-gradient(to top, var(--accent-red), var(--bright-red));
+            border-radius: 4px 4px 0 0;
+            transition: height 0.1s ease;
+        }
+        
+        /* Controls */
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .progress-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, var(--accent-red), var(--bright-red));
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+        
+        .time {
+            font-size: 14px;
+            color: var(--text-dim);
+            min-width: 40px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .control-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            font-size: 20px;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: rgba(174, 0, 0, 0.2);
+            color: var(--bright-red);
+            transform: scale(1.1);
+        }
+        
+        .play-pause {
+            background: rgba(174, 0, 0, 0.3);
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+        }
+        
+        .play-pause:hover {
+            background: rgba(174, 0, 0, 0.5);
+            transform: scale(1.15);
+        }
+        
+        /* Playlist */
+        .playlist-section {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .playlist-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .load-music-btn {
+            background: linear-gradient(to right, var(--accent-red), var(--bright-red));
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .load-music-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(174, 0, 0, 0.4);
+        }
+        
+        .track-list {
+            list-style: none;
+        }
+        
+        .track-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .track-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .track-item.playing {
+            background: rgba(174, 0, 0, 0.15);
+            border-left: 3px solid var(--accent-red);
+        }
+        
+        .track-number {
+            width: 30px;
+            color: var(--text-dim);
+            font-size: 14px;
+        }
+        
+        .track-title {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .track-duration {
+            color: var(--text-dim);
+            font-size: 14px;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-dim);
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: var(--accent-red);
+            text-decoration: none;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .footer a:hover {
+            color: var(--bright-red);
+        }
+        
+        .footer a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent-red);
+            transition: width 0.3s ease;
+        }
+        
+        .footer a:hover::after {
+            width: 100%;
+        }
+        
+        /* Volume Control */
+        .volume-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .volume-icon {
+            color: var(--text-dim);
+            font-size: 18px;
+        }
+        
+        .volume-slider {
+            width: 100px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .volume-level {
+            height: 100%;
+            width: 70%;
+            background: linear-gradient(to right, var(--accent-red), var(--bright-red));
+            border-radius: 10px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .album-art {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .controls {
+                gap: 15px;
+            }
+            
+            .control-btn {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .play-pause {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header glass-panel">
+            <div class="logo">
+                <i class="fas fa-wave-square logo-icon"></i>
+                <div class="logo-text">LIQUID GLASS PLAYER</div>
+            </div>
+            <div class="player-status">
+                <i class="fas fa-music" style="color: var(--accent-red); margin-right: 8px;"></i>
+                <span id="status">Ready to play</span>
+            </div>
+        </header>
+        
+        <!-- Main Player Section -->
+        <div class="player-section">
+            <!-- Now Playing Section -->
+            <div class="now-playing glass-panel">
+                <div class="song-info">
+                    <div class="album-art">
+                        <img id="album-art" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Album Art">
+                    </div>
+                    <h2 class="song-title" id="song-title">Unknown Track</h2>
+                    <p class="song-artist" id="song-artist">Unknown Artist</p>
+                </div>
+                
+                <!-- Player Controls -->
+                <div class="player-controls">
+                    <div class="progress-area">
+                        <span class="time" id="current-time">0:00</span>
+                        <div class="progress-bar" id="progress-bar">
+                            <div class="progress" id="progress"></div>
+                        </div>
+                        <span class="time" id="duration">0:00</span>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" id="prev-btn">
+                            <i class="fas fa-step-backward"></i>
+                        </button>
+                        <button class="control-btn play-pause" id="play-pause-btn">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="control-btn" id="next-btn">
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="volume-control">
+                        <i class="fas fa-volume-up volume-icon"></i>
+                        <div class="volume-slider" id="volume-slider">
+                            <div class="volume-level" id="volume-level"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Visualizer & Playlist -->
+            <div class="visualizer-container">
+                <!-- Visualizer -->
+                <div class="glass-panel">
+                    <h3 class="visualizer-title">BASS REACTIVE VISUALIZER</h3>
+                    <div class="visualizer" id="visualizer">
+                        <!-- Bars will be generated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Playlist -->
+                <div class="playlist-section glass-panel">
+                    <div class="playlist-header">
+                        <h3 class="playlist-title">PLAYLIST</h3>
+                        <button class="load-music-btn" id="load-music-btn">
+                            <i class="fas fa-folder-open"></i> Load Music
+                        </button>
+                    </div>
+                    
+                    <ul class="track-list" id="track-list">
+                        <!-- Tracks will be loaded here -->
+                        <li class="track-item">
+                            <div class="track-number">1</div>
+                            <div class="track-title">No tracks loaded</div>
+                            <div class="track-duration">0:00</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; <span id="current-year"></span> <a href="https://pstdev.netlify.app" target="_blank">PST DEV</a>. All rights reserved.</p>
+            <p style="margin-top: 5px; font-size: 12px;">Liquid Glass Music Player - Load and play your local music files</p>
+        </footer>
+    </div>
+    
+    <!-- Hidden file input -->
+    <input type="file" id="file-input" accept="audio/*" multiple style="display: none;">
+    
+    <script>
+        // DOM Elements
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const loadMusicBtn = document.getElementById('load-music-btn');
+        const fileInput = document.getElementById('file-input');
+        const audioPlayer = new Audio();
+        const visualizer = document.getElementById('visualizer');
+        const progressBar = document.getElementById('progress-bar');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const songTitle = document.getElementById('song-title');
+        const songArtist = document.getElementById('song-artist');
+        const albumArt = document.getElementById('album-art');
+        const trackList = document.getElementById('track-list');
+        const volumeSlider = document.getElementById('volume-slider');
+        const volumeLevel = document.getElementById('volume-level');
+        const statusEl = document.getElementById('status');
+        
+        // Player state
+        let tracks = [];
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let audioContext;
+        let analyser;
+        let dataArray;
+        let bufferLength;
+        let bars = [];
+        
+        // Create visualizer bars
+        function createVisualizerBars() {
+            visualizer.innerHTML = '';
+            bars = [];
+            
+            for (let i = 0; i < 32; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = '10px';
+                visualizer.appendChild(bar);
+                bars.push(bar);
+            }
+        }
+        
+        // Initialize visualizer
+        function initVisualizer() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioContext.createAnalyser();
+            const source = audioContext.createMediaElementSource(audioPlayer);
+            source.connect(analyser);
+            analyser.connect(audioContext.destination);
+            
+            analyser.fftSize = 64;
+            bufferLength = analyser.frequencyBinCount;
+            dataArray = new Uint8Array(bufferLength);
+            
+            createVisualizerBars();
+            updateVisualizer();
+        }
+        
+        // Update visualizer bars based on audio data
+        function updateVisualizer() {
+            if (!analyser) return;
+            
+            requestAnimationFrame(updateVisualizer);
+            analyser.getByteFrequencyData(dataArray);
+            
+            // Focus on bass frequencies (lower indices)
+            for (let i = 0; i < bars.length; i++) {
+                // Bass frequencies are weighted more heavily
+                const bassValue = dataArray[Math.floor(i / 2)];
+                const height = Math.max(10, bassValue / 2);
+                bars[i].style.height = `${height}px`;
+                
+                // Add red glow effect for stronger bass
+                if (height > 80) {
+                    bars[i].style.boxShadow = `0 0 10px ${height > 120 ? '#ff0000' : '#ae0000'}`;
+                } else {
+                    bars[i].style.boxShadow = 'none';
+                }
+            }
+        }
+        
+        // Format time from seconds to MM:SS
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // Update progress bar
+        function updateProgress() {
+            if (!audioPlayer.duration) return;
+            
+            const currentTime = audioPlayer.currentTime;
+            const duration = audioPlayer.duration;
+            const progressPercent = (currentTime / duration) * 100;
+            
+            progress.style.width = `${progressPercent}%`;
+            currentTimeEl.textContent = formatTime(currentTime);
+            durationEl.textContent = formatTime(duration);
+        }
+        
+        // Set track info
+        function setTrackInfo(track) {
+            songTitle.textContent = track.name;
+            songArtist.textContent = 'Loaded from your device';
+            
+            // Set album art based on track name or use default
+            const artImages = [
+                'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?ixlib=rb-4.0.3&auto=format&fit=crop&w-800&q=80',
+                'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w-800&q=80',
+                'https://images.unsplash.com/photo-1511379938547-c1f69419868d?ixlib=rb-4.0.3&auto=format&fit=crop&w-800&q=80'
+            ];
+            
+            // Pick an image based on track index
+            albumArt.src = artImages[currentTrackIndex % artImages.length];
+            
+            statusEl.textContent = isPlaying ? 'Now Playing' : 'Paused';
+            statusEl.style.color = isPlaying ? '#ae0000' : '#ffffff';
+        }
+        
+        // Play a specific track
+        function playTrack(index) {
+            if (tracks.length === 0) return;
+            
+            currentTrackIndex = index;
+            const track = tracks[currentTrackIndex];
+            
+            // Stop current audio
+            audioPlayer.pause();
+            
+            // Create object URL for the file
+            const trackUrl = URL.createObjectURL(track.file);
+            audioPlayer.src = trackUrl;
+            
+            // Update UI
+            setTrackInfo(track);
+            
+            // Play the track
+            audioPlayer.play();
+            isPlaying = true;
+            playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            
+            // Update track list highlighting
+            updateTrackListHighlight();
+        }
+        
+        // Update track list highlighting
+        function updateTrackListHighlight() {
+            const trackItems = document.querySelectorAll('.track-item');
+            trackItems.forEach((item, index) => {
+                if (index === currentTrackIndex) {
+                    item.classList.add('playing');
+                } else {
+                    item.classList.remove('playing');
+                }
+            });
+        }
+        
+        // Load music files
+        function loadMusicFiles(files) {
+            tracks = [];
+            trackList.innerHTML = '';
+            
+            Array.from(files).forEach((file, index) => {
+                if (!file.type.startsWith('audio/')) return;
+                
+                tracks.push({
+                    name: file.name.replace(/\.[^/.]+$/, ""), // Remove extension
+                    file: file,
+                    duration: '0:00' // Would need to extract actual duration
+                });
+                
+                // Create track list item
+                const li = document.createElement('li');
+                li.className = 'track-item';
+                li.dataset.index = index;
+                
+                li.innerHTML = `
+                    <div class="track-number">${index + 1}</div>
+                    <div class="track-title">${file.name.replace(/\.[^/.]+$/, "")}</div>
+                    <div class="track-duration">0:00</div>
+                `;
+                
+                li.addEventListener('click', () => {
+                    playTrack(index);
+                });
+                
+                trackList.appendChild(li);
+            });
+            
+            if (tracks.length > 0) {
+                playTrack(0);
+            }
+        }
+        
+        // Event Listeners
+        playPauseBtn.addEventListener('click', () => {
+            if (tracks.length === 0) return;
+            
+            if (isPlaying) {
+                audioPlayer.pause();
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                statusEl.textContent = 'Paused';
+            } else {
+                audioPlayer.play();
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                statusEl.textContent = 'Now Playing';
+            }
+            
+            statusEl.style.color = isPlaying ? '#ffffff' : '#ae0000';
+            isPlaying = !isPlaying;
+        });
+        
+        prevBtn.addEventListener('click', () => {
+            if (tracks.length === 0) return;
+            
+            let newIndex = currentTrackIndex - 1;
+            if (newIndex < 0) newIndex = tracks.length - 1;
+            
+            playTrack(newIndex);
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            if (tracks.length === 0) return;
+            
+            let newIndex = currentTrackIndex + 1;
+            if (newIndex >= tracks.length) newIndex = 0;
+            
+            playTrack(newIndex);
+        });
+        
+        loadMusicBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            loadMusicFiles(e.target.files);
+        });
+        
+        progressBar.addEventListener('click', (e) => {
+            if (!audioPlayer.duration) return;
+            
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audioPlayer.currentTime = percent * audioPlayer.duration;
+        });
+        
+        volumeSlider.addEventListener('click', (e) => {
+            const rect = volumeSlider.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            const volume = Math.max(0, Math.min(1, percent));
+            
+            audioPlayer.volume = volume;
+            volumeLevel.style.width = `${volume * 100}%`;
+        });
+        
+        // Audio player events
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            durationEl.textContent = formatTime(audioPlayer.duration);
+        });
+        
+        audioPlayer.addEventListener('timeupdate', updateProgress);
+        
+        audioPlayer.addEventListener('ended', () => {
+            // Play next track when current ends
+            nextBtn.click();
+        });
+        
+        audioPlayer.addEventListener('play', () => {
+            // Initialize visualizer when audio starts playing
+            if (!audioContext) {
+                initVisualizer();
+            }
+        });
+        
+        // Set current year in footer
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        
+        // Initialize with sample track list item
+        const sampleTrackItem = document.querySelector('.track-item');
+        sampleTrackItem.addEventListener('click', () => {
+            alert("Click 'Load Music' to load audio files from your device");
+        });
+        
+        // Initialize visualizer bars (empty state)
+        createVisualizerBars();
+        
+        // Set initial volume
+        audioPlayer.volume = 0.7;
+        volumeLevel.style.width = '70%';
+    </script>
+</body>
+</html>
